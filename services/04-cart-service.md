@@ -223,6 +223,48 @@ EXPIRE cache:product:stock 300  # 5 minutes
 
 ---
 
+## ER diagram
+
+```mermaid
+erDiagram
+    carts ||--o{ cart_items : contains
+    carts {
+        bigint id PK
+        string cart_id UK "UUID"
+        bigint user_id FK "NULL for guest carts"
+        string session_id "for guest tracking"
+        decimal subtotal
+        decimal tax
+        decimal discount
+        decimal total
+        string currency
+        string promo_code
+        decimal promo_discount
+        enum status "active, abandoned, converted, merged"
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    cart_items {
+        bigint id PK
+        bigint cart_id FK
+        bigint product_id "reference to Product Service"
+        bigint variant_id "NULL if no variant"
+        string product_name "denormalized"
+        string variant_name "denormalized"
+        decimal unit_price
+        integer quantity
+        decimal subtotal
+        decimal discount
+        decimal total
+        string image_url "denormalized"
+        json attributes "color, size, etc"
+        timestamp added_at
+        timestamp updated_at
+    }
+```
+
 ### MySQL Schema (Persistent Storage)
 
 #### `carts` Table

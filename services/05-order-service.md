@@ -3,15 +3,16 @@
 ## Table of Contents
 1. [Service Overview](#service-overview)
 2. [Database Design](#database-design)
-3. [API Endpoints](#api-endpoints)
-4. [System Flows](#system-flows)
-5. [Inter-Service Communication](#inter-service-communication)
-6. [Saga Orchestration](#saga-orchestration)
-7. [Error Handling](#error-handling)
-8. [Performance Considerations](#performance-considerations)
-9. [Security Considerations](#security-considerations)
-10. [Deployment](#deployment)
-11. [Future Enhancements](#future-enhancements)
+3. [Database Er Diagram]
+4. [API Endpoints](#api-endpoints)
+5. [System Flows](#system-flows)
+6. [Inter-Service Communication](#inter-service-communication)
+7. [Saga Orchestration](#saga-orchestration)
+8. [Error Handling](#error-handling)
+9. [Performance Considerations](#performance-considerations)
+10. [Security Considerations](#security-considerations)
+11. [Deployment](#deployment)
+12. [Future Enhancements](#future-enhancements)
 
 ---
 
@@ -722,6 +723,99 @@ Value: JSON array
 ```
 
 ---
+
+## Er Diagram
+```mermaid
+erDiagram
+    orders ||--o{ order_items : contains
+    orders ||--|| shipping_addresses : has
+    orders ||--o{ order_status_history : tracks
+    orders ||--o{ order_events : logs
+    
+    orders {
+        bigint id PK
+        string order_number UK "ORD-YYYYMMDD-XXXXX"
+        bigint user_id FK
+        string cart_id "reference to Cart Service"
+        enum status "pending, confirmed, processing, shipped, delivered, cancelled, refunded"
+        decimal subtotal
+        decimal tax
+        decimal shipping_cost
+        decimal discount
+        decimal total
+        string currency
+        enum payment_status "pending, authorized, captured, failed, refunded"
+        string payment_id "reference to Payment Service"
+        enum fulfillment_status "unfulfilled, partial, fulfilled"
+        string tracking_number
+        string carrier
+        text customer_notes
+        text internal_notes
+        timestamp confirmed_at
+        timestamp shipped_at
+        timestamp delivered_at
+        timestamp cancelled_at
+        string cancelled_reason
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    order_items {
+        bigint id PK
+        bigint order_id FK
+        bigint product_id
+        bigint variant_id
+        string sku
+        string product_name
+        string variant_name
+        decimal unit_price
+        integer quantity
+        decimal subtotal
+        decimal tax
+        decimal discount
+        decimal total
+        json attributes
+        enum fulfillment_status "pending, fulfilled, cancelled"
+        timestamp created_at
+    }
+    
+    shipping_addresses {
+        bigint id PK
+        bigint order_id FK
+        string recipient_name
+        string phone
+        string email
+        string address_line1
+        string address_line2
+        string city
+        string state
+        string postal_code
+        string country
+        decimal latitude
+        decimal longitude
+        timestamp created_at
+    }
+    
+    order_status_history {
+        bigint id PK
+        bigint order_id FK
+        enum old_status
+        enum new_status
+        string changed_by
+        text notes
+        timestamp changed_at
+    }
+    
+    order_events {
+        bigint id PK
+        bigint order_id FK
+        string event_type
+        json event_data
+        string source
+        timestamp occurred_at
+    }
+```
+
 
 ## API Endpoints
 

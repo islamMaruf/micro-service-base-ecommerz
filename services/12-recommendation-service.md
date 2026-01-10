@@ -570,6 +570,55 @@ TTL: Until experiment ends
 
 ---
 
+## ER Diagram
+```mermaid
+erDiagram
+    user_interactions ||--o{ collaborative_filters : generates
+    product_similarities ||--o{ recommendation_cache : cached_in
+    
+    user_interactions {
+        ObjectId _id PK
+        long user_id
+        long product_id
+        enum interaction_type "view, cart, purchase, wishlist, rating"
+        integer rating
+        decimal engagement_score
+        date interaction_date
+        date created_at
+    }
+    
+    collaborative_filters {
+        ObjectId _id PK
+        long user_id
+        array similar_users
+        object user_vectors
+        date computed_at
+        date expires_at
+    }
+    
+    product_similarities {
+        ObjectId _id PK
+        long product_id
+        array similar_products
+        object similarity_scores
+        enum algorithm "collaborative, content_based, hybrid"
+        date computed_at
+        date expires_at
+    }
+    
+    recommendation_cache {
+        ObjectId _id PK
+        long user_id
+        string recommendation_type
+        array recommended_products
+        object scores
+        date generated_at
+        date expires_at
+    }
+    ```
+
+---
+
 ## API Endpoints
 
 ### Base Path: `/api/v1/recommendations`

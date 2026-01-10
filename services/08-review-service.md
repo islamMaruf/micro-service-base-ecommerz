@@ -532,6 +532,62 @@ SET moderation:queue:count 25 EX 300
 
 ---
 
+## Er diagram
+```mermaid
+erDiagram
+    reviews ||--o{ review_images : has
+    reviews ||--o{ review_votes : receives
+    reviews ||--o{ review_comments : has
+    
+    reviews {
+        ObjectId _id PK
+        long product_id
+        long user_id
+        string order_id
+        integer rating
+        string title
+        text comment
+        object verified_purchase
+        object sentiment_analysis
+        enum status "pending, approved, rejected, flagged"
+        string moderation_reason
+        long moderated_by
+        date moderated_at
+        integer helpful_count
+        integer not_helpful_count
+        date created_at
+        date updated_at
+    }
+    
+    review_images {
+        ObjectId _id PK
+        ObjectId review_id FK
+        string url
+        string thumbnail_url
+        integer sort_order
+        date uploaded_at
+    }
+    
+    review_votes {
+        ObjectId _id PK
+        ObjectId review_id FK
+        long user_id
+        enum vote_type "helpful, not_helpful"
+        date created_at
+    }
+    
+    review_comments {
+        ObjectId _id PK
+        ObjectId review_id FK
+        long user_id
+        text comment
+        enum comment_type "customer, vendor, support"
+        date created_at
+        date updated_at
+    }
+```
+
+
 ## API Endpoints
 
 ### Base Path: `/api/v1/reviews`

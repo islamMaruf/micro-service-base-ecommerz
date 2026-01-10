@@ -3,11 +3,12 @@
 ## Table of Contents
 1. [Service Overview](#service-overview)
 2. [Database Design](#database-design)
-3. [API Endpoints](#api-endpoints)
-4. [System Flows](#system-flows)
-5. [Inter-Service Communication](#inter-service-communication)
-6. [Error Handling](#error-handling)
-7. [Performance Considerations](#performance-considerations)
+3. [Database ER DIAGRAM](#database-er-diagram)
+4. [API Endpoints](#api-endpoints)
+5. [System Flows](#system-flows)
+6. [Inter-Service Communication](#inter-service-communication)
+7. [Error Handling](#error-handling)
+8. [Performance Considerations](#performance-considerations)
 
 ---
 
@@ -240,6 +241,111 @@
   deleted_at: null            // Soft delete
 }
 ```
+
+## Database Er diagram
+
+
+```mermaid
+erDiagram
+    products ||--o{ product_variants : has
+    products ||--o{ product_images : has
+    products }o--|| categories : belongs_to
+    products }o--|| brands : belongs_to
+    products ||--o{ product_attributes : has
+    
+    products {
+        ObjectId _id PK
+        string sku UK
+        string slug UK
+        string name
+        text description
+        text short_description
+        ObjectId category_id FK
+        ObjectId brand_id FK
+        decimal price
+        decimal compare_at_price
+        decimal cost_price
+        integer discount_percentage
+        array tags
+        object seo
+        boolean is_active
+        boolean is_featured
+        boolean has_variants
+        integer total_stock
+        decimal weight
+        object dimensions
+        string meta_title
+        string meta_description
+        array meta_keywords
+        date created_at
+        date updated_at
+        date deleted_at
+    }
+    
+    product_variants {
+        ObjectId _id PK
+        ObjectId product_id FK
+        string sku UK
+        string variant_name
+        array options
+        decimal price
+        decimal compare_at_price
+        integer stock
+        string barcode
+        decimal weight
+        array images
+        boolean is_active
+        date created_at
+        date updated_at
+    }
+    
+    product_images {
+        ObjectId _id PK
+        ObjectId product_id FK
+        string url
+        string thumbnail_url
+        string alt_text
+        integer sort_order
+        boolean is_primary
+        date uploaded_at
+    }
+    
+    categories {
+        ObjectId _id PK
+        string slug UK
+        string name
+        text description
+        ObjectId parent_id FK
+        string icon_url
+        string image_url
+        integer sort_order
+        boolean is_active
+        object seo
+        date created_at
+        date updated_at
+    }
+    
+    brands {
+        ObjectId _id PK
+        string slug UK
+        string name
+        text description
+        string logo_url
+        string website_url
+        boolean is_active
+        date created_at
+        date updated_at
+    }
+    
+    product_attributes {
+        ObjectId _id PK
+        ObjectId product_id FK
+        string attribute_name
+        string attribute_value
+        string attribute_type
+    }
+```
+---
 
 ### Indexes for `products` Collection
 

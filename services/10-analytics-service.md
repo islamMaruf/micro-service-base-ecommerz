@@ -442,6 +442,68 @@ SELECT add_compression_policy('system_metrics', INTERVAL '7 days');
 ```
 
 ---
+## Er diagram
+```mermaid
+    erDiagram
+    events ||--o{ event_attributes : has
+    
+    events {
+        timestamp event_time PK
+        string event_id UK
+        string event_type
+        bigint user_id
+        string session_id
+        string page_url
+        string referrer
+        json user_agent
+        string ip_address
+        string country
+        string city
+        json event_data
+        timestamp created_at
+    }
+    
+    event_attributes {
+        timestamp event_time FK
+        string event_id FK
+        string attribute_key
+        string attribute_value
+    }
+    
+    product_metrics {
+        date metric_date PK
+        bigint product_id PK
+        integer views
+        integer add_to_cart
+        integer purchases
+        decimal revenue
+        decimal avg_price
+        integer unique_visitors
+        decimal conversion_rate
+    }
+    
+    user_metrics {
+        date metric_date PK
+        bigint user_id PK
+        integer sessions
+        integer page_views
+        integer orders
+        decimal revenue
+        integer products_viewed
+        integer cart_additions
+    }
+    
+    revenue_metrics {
+        timestamp hour_timestamp PK
+        decimal total_revenue
+        integer total_orders
+        decimal avg_order_value
+        integer unique_customers
+        integer new_customers
+        integer returning_customers
+    }
+```
+---
 
 ## API Endpoints
 

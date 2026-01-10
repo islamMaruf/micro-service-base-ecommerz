@@ -704,6 +704,67 @@ Value: Counter
 ```
 
 ---
+## ER diagram
+```mermaid
+erDiagram
+    payments ||--o{ payment_transactions : has
+    payment_methods ||--o{ payments : used_in
+    
+    payments {
+        bigint id PK
+        string payment_id UK "PAY-YYYYMMDD-XXXXX"
+        bigint user_id FK
+        string order_id "reference to Order Service"
+        enum payment_method "credit_card, debit_card, paypal, stripe, wallet"
+        bigint payment_method_id FK
+        decimal amount
+        string currency
+        enum status "pending, authorized, captured, failed, cancelled, refunded"
+        string gateway "stripe, paypal"
+        string gateway_payment_id
+        string gateway_payment_intent
+        json gateway_response
+        string failure_reason
+        text customer_notes
+        timestamp authorized_at
+        timestamp captured_at
+        timestamp failed_at
+        timestamp refunded_at
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    payment_transactions {
+        bigint id PK
+        bigint payment_id FK
+        string transaction_id UK
+        enum transaction_type "authorize, capture, refund, void"
+        decimal amount
+        string currency
+        enum status "success, failed, pending"
+        json gateway_response
+        string failure_reason
+        timestamp processed_at
+        timestamp created_at
+    }
+    
+    payment_methods {
+        bigint id PK
+        bigint user_id FK
+        enum method_type "credit_card, debit_card, paypal, wallet"
+        string provider "stripe, paypal"
+        string provider_customer_id
+        string provider_payment_method_id
+        json card_details
+        boolean is_default
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
+    }
+```
+
+---
 
 ## API Endpoints
 

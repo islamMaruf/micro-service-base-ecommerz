@@ -528,6 +528,76 @@ SET cache:reservation:ORDER-123456 '{"reservation_id":"RES-20240115-143022","exp
 ```
 
 ---
+## Er diagram
+```mermaid
+erDiagram
+    inventory ||--o{ inventory_movements : tracks
+    inventory ||--o{ inventory_reservations : has
+    inventory ||--|| warehouses : stored_in
+    
+    inventory {
+        ObjectId _id PK
+        long product_id
+        long variant_id
+        ObjectId warehouse_id FK
+        integer quantity
+        integer reserved_quantity
+        integer available_quantity
+        integer reorder_point
+        integer reorder_quantity
+        string bin_location
+        boolean track_inventory
+        boolean allow_backorder
+        date last_stock_check
+        date created_at
+        date updated_at
+    }
+    
+    inventory_movements {
+        ObjectId _id PK
+        long product_id
+        long variant_id
+        ObjectId warehouse_id FK
+        enum movement_type "purchase, sale, return, adjustment, transfer, damage, loss"
+        integer quantity
+        integer quantity_before
+        integer quantity_after
+        string reference_id
+        string reference_type
+        string reason
+        string performed_by
+        date performed_at
+    }
+    
+    inventory_reservations {
+        ObjectId _id PK
+        string reservation_id UK
+        long product_id
+        long variant_id
+        ObjectId warehouse_id FK
+        integer quantity
+        string order_id
+        enum status "pending, confirmed, cancelled, expired"
+        date expires_at
+        date created_at
+        date updated_at
+    }
+    
+    warehouses {
+        ObjectId _id PK
+        string code UK
+        string name
+        object address
+        string manager_name
+        string phone
+        string email
+        boolean is_active
+        date created_at
+        date updated_at
+    }
+```
+
+---
 
 ## API Endpoints
 

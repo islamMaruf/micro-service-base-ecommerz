@@ -537,6 +537,59 @@ TTL: 24 hours
 
 ---
 
+## Er diagram
+```mermaid
+erDiagram
+    notifications ||--o| notification_preferences : configured_by
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        string notification_type
+        string title
+        text message
+        json data
+        enum channel "in_app, email, sms, push"
+        enum status "pending, sent, delivered, failed, read"
+        string external_id
+        text error_message
+        timestamp read_at
+        timestamp sent_at
+        timestamp delivered_at
+        timestamp created_at
+    }
+    
+    notification_preferences {
+        bigint id PK
+        bigint user_id FK
+        string notification_type
+        boolean email_enabled
+        boolean sms_enabled
+        boolean push_enabled
+        boolean in_app_enabled
+        time quiet_hours_start
+        time quiet_hours_end
+        integer max_frequency_per_day
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    notification_templates {
+        bigint id PK
+        string template_key UK
+        string name
+        text subject
+        text body_text
+        text body_html
+        json variables
+        string channel
+        boolean is_active
+        timestamp created_at
+        timestamp updated_at
+    }
+```
+
+---
+
 ## API Endpoints
 
 ### Base Path: `/api/v1/notifications`

@@ -3,11 +3,12 @@
 ## Table of Contents
 1. [Service Overview](#service-overview)
 2. [Database Design](#database-design)
-3. [API Endpoints](#api-endpoints)
-4. [System Flows](#system-flows)
-5. [Inter-Service Communication](#inter-service-communication)
-6. [Error Handling](#error-handling)
-7. [Performance Considerations](#performance-considerations)
+3. [Database ER DIAGRAM](#database-er-diagram)
+4. [API Endpoints](#api-endpoints)
+5. [System Flows](#system-flows)
+6. [Inter-Service Communication](#inter-service-communication)
+7. [Error Handling](#error-handling)
+8. [Performance Considerations](#performance-considerations)
 
 ---
 
@@ -440,6 +441,81 @@ CREATE TABLE loyalty_transactions (
 - Points expire after 1 year
 - FIFO redemption (oldest points first)
 - Balance calculated from sum of transactions
+
+---
+
+## Database ER Diagram
+
+```mermaid
+erDiagram
+    users ||--o{ addresses : has
+    users ||--o{ wishlist_items : has
+    users ||--o{ user_sessions : has
+    users {
+        bigint id PK
+        string keycloak_id UK "UUID from Keycloak"
+        string username UK
+        string email UK
+        string first_name
+        string last_name
+        string phone
+        boolean phone_verified
+        string avatar_url
+        enum customer_type "regular, premium, vip"
+        enum loyalty_tier "bronze, silver, gold, platinum"
+        boolean marketing_consent
+        enum account_status "active, suspended, deleted"
+        timestamp email_verified_at
+        timestamp last_login_at
+        timestamp created_at
+        timestamp updated_at
+        timestamp deleted_at
+    }
+    
+    addresses {
+        bigint id PK
+        bigint user_id FK
+        enum address_type "shipping, billing, both"
+        string label "home, office, etc"
+        string recipient_name
+        string phone
+        string address_line1
+        string address_line2
+        string city
+        string state
+        string postal_code
+        string country
+        boolean is_default
+        decimal latitude
+        decimal longitude
+        timestamp created_at
+        timestamp updated_at
+    }
+    
+    wishlist_items {
+        bigint id PK
+        bigint user_id FK
+        bigint product_id "reference to Product Service"
+        string product_name "denormalized"
+        decimal price "denormalized"
+        string image_url "denormalized"
+        boolean in_stock "denormalized"
+        text notes
+        timestamp added_at
+    }
+    
+    user_sessions {
+        bigint id PK
+        bigint user_id FK
+        string session_id UK
+        string refresh_token
+        string device_info
+        string ip_address
+        string user_agent
+        timestamp expires_at
+        timestamp created_at
+    }
+```
 
 ---
 
